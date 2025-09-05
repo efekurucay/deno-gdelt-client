@@ -1,45 +1,45 @@
 # Deno GDELT Client
 
-Modern, sıfır bağımlılıklı, tür-güvenli (type-safe) ve akıcı bir arayüze sahip GDELT 2.0 DOC API istemcisi. Deno için özel olarak geliştirilmiştir.
+Modern, zero-dependency, type-safe GDELT 2.0 DOC API client with a fluent interface. Built specifically for Deno.
 
-[![Deno CI](https://github.com/your-username/deno-gdelt-client/actions/workflows/ci.yml/badge.svg)](https://github.com/your-username/deno-gdelt-client/actions/workflows/ci.yml)
+[
 
-## ✨ Özellikler
+## Features
 
-- **Akıcı Sorgu Oluşturucu:** Karmaşık GDELT sorgularını kolayca ve okunabilir bir şekilde oluşturun.
-- **Tür Güvenliği:** API yanıtları için TypeScript türleri ile geliştirme sırasında hataları en aza indirin.
-- **Sıfır Bağımlılık (Runtime):** Sadece Deno'nun yerleşik araçlarını kullanır.
-- **İstek Yeniden Deneme:** Geçici ağ hatalarına karşı dayanıklılık için yapılandırılabilir yeniden deneme mantığı.
-- **Makale İçeriği Çekme:** Verilen makale URL'lerinden ana metni, başlığı ve diğer meta verileri akıllıca çıkarır.
+- **Fluent Query Builder:** Create complex GDELT queries in a readable and intuitive way.
+- **Type Safety:** TypeScript types for API responses help minimize errors during development.
+- **Zero Runtime Dependencies:** Uses only Deno's built-in tools.
+- **Request Retry Logic:** Configurable retry mechanism for resilience against temporary network failures.
+- **Article Content Extraction:** Intelligently extracts main text, title, and other metadata from article URLs.
 
-## 🚀 Kurulum
+## Installation
 
-Kütüphaneyi projenizin `mod.ts` veya herhangi bir dosyasına doğrudan URL ile import edin:
+Import the library directly via URL into your project's `mod.ts` or any file:
 
 ```typescript
 import { GdeltClient, GdeltQueryBuilder } from "https://deno.land/x/your_module_name/mod.ts";
 ```
 
-_(Not: Henüz deno.land/x üzerinde yayınlanmadı. Yayınlandıktan sonra URL güncellenecektir.)_
+*(Note: Not yet published on deno.land/x. URL will be updated after publication.)*
 
-##  kullanımı
+## Usage
 
-### Temel Kullanım
+### Basic Usage
 
 ```typescript
 import { GdeltClient } from "./mod.ts";
 
 const client = new GdeltClient();
 
-// 'yapay zeka' içeren son 24 saatteki makaleleri al
-const articlesResponse = await client.getArticles('"yapay zeka"', { maxrecords: 10 });
+// Get articles containing 'artificial intelligence' from the last 24 hours
+const articlesResponse = await client.getArticles('"artificial intelligence"', { maxrecords: 10 });
 
 for (const article of articlesResponse.articles) {
   console.log(article.title);
 }
 ```
 
-### Akıcı Sorgu Oluşturucu (Query Builder)
+### Fluent Query Builder
 
 ```typescript
 import { GdeltClient, GdeltQueryBuilder } from "./mod.ts";
@@ -47,42 +47,41 @@ import { GdeltClient, GdeltQueryBuilder } from "./mod.ts";
 const client = new GdeltClient();
 
 const query = new GdeltQueryBuilder()
-  .phrase("iklim değişikliği")
+  .phrase("climate change")
   .fromCountry("Turkey")
   .withTheme("ENV_CLIMATECHANGE")
-  .not("fosil yakıtlar");
+  .not("fossil fuels");
 
-// Oluşturulan sorgu ile zaman çizelgesi verisi al
+// Get timeline data using the constructed query
 const timeline = await client.getTimeline("timelinevol", query, { timespan: "14d" });
-
 console.log(timeline.timeline);
 ```
 
-### Makale İçeriği Çekme
+### Article Content Extraction
 
 ```typescript
 import { GdeltClient } from "./mod.ts";
 
 const client = new GdeltClient();
-
 const articleUrl = "https://www.example.com/some-news-article.html";
+
 const content = await client.getArticleContent(articleUrl);
 
 if (content) {
-  console.log("Başlık:", content.title);
-  console.log("Özet:", content.excerpt);
+  console.log("Title:", content.title);
+  console.log("Excerpt:", content.excerpt);
 }
 ```
 
-## ⚙️ Geliştirme
+## Development
 
-Projeyi klonladıktan sonra testleri çalıştırmak için:
+After cloning the project, run tests with:
 
 ```bash
 deno test --allow-net
 ```
 
-Örnek kullanım dosyasını çalıştırmak için:
+To run the example usage file:
 
 ```bash
 deno run --allow-net examples/basic_usage.ts
